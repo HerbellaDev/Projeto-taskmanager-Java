@@ -8,6 +8,9 @@ import org.springframework.util.Assert;
 
 import java.util.Optional;
 
+/**
+ * Entidade de domínio que representa uma tarefa no sistema.
+ */
 @Getter
 @Setter
 public class Task {
@@ -16,6 +19,12 @@ public class Task {
     private Optional <String> description;
     private TaskStatus status;
 
+    /**
+     * Cria uma nova tarefa com ID gerado automaticamente e status inicial {@link TaskStatus#PENDING}.
+     *
+     * @param title título obrigatório da tarefa
+     * @param description descrição opcional da tarefa
+     */
     public Task(String title, Optional <String> description){
         Assert.notNull(title, "Title must be not null");
 
@@ -25,6 +34,13 @@ public class Task {
         this.status = TaskStatus.PENDING;
     }
 
+    /**
+     * Atualiza parcialmente os atributos da tarefa com os valores presentes.
+     *
+     * @param title novo título, se informado
+     * @param description nova descrição, se informada
+     * @param status novo status, se informado
+     */
     public void update(Optional<String> title, Optional<String> description, Optional<TaskStatus> status) {
         title.ifPresent(this::setTitle);
         description.ifPresent(d -> this.setDescription(Optional.of(d)));

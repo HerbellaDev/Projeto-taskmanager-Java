@@ -29,6 +29,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Controlador REST responsável por expor os endpoints de gerenciamento de tarefas.
+ * Mapeado sob o caminho base {@code /tasks}.
+ */
 @RestController
 @RequestMapping("/tasks")
 public class TaskController {
@@ -39,6 +43,15 @@ public class TaskController {
     private final DeleteTaskUseCase deleteTaskUseCase;
     private final UpdateTaskUseCase updateTaskUseCase;
 
+    /**
+     * Cria uma nova instância do controlador com os casos de uso necessários.
+     *
+     * @param createTaskUseCase caso de uso para criação de tarefas
+     * @param getTaskUseCase caso de uso para listagem de tarefas
+     * @param getTaskByIdUseCase caso de uso para busca de tarefa por ID
+     * @param deleteTaskUseCase caso de uso para remoção de tarefas
+     * @param updateTaskUseCase caso de uso para atualização parcial de tarefas
+     */
     public TaskController(CreateTaskUseCase createTaskUseCase, GetTaskUseCase getTaskUseCase, GetTaskByIdUseCase getTaskByIdUseCase, DeleteTaskUseCase deleteTaskUseCase, UpdateTaskUseCase updateTaskUseCase){
         this.createTaskUseCase = createTaskUseCase;
         this.getTaskUseCase = getTaskUseCase;
@@ -47,6 +60,12 @@ public class TaskController {
         this.updateTaskUseCase = updateTaskUseCase;
     }
 
+    /**
+     * Cria uma nova tarefa.
+     *
+     * @param request dados da tarefa a ser criada
+     * @return a tarefa criada com status {@code 201 Created}
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     TaskResponse create(@RequestBody @Valid CreateTaskRequest request){
@@ -55,23 +74,46 @@ public class TaskController {
         return TaskResponse.from(output);
     }
 
+    /**
+     * Lista todas as tarefas cadastradas.
+     *
+     * @return lista de tarefas
+     */
     @GetMapping
     List<TaskResponse> list(){
         return getTaskUseCase.execute().stream().map(TaskResponse::from).toList();
     }
 
+    /**
+     * Busca uma tarefa específica pelo seu identificador.
+     *
+     * @param id UUID da tarefa
+     * @return dados da tarefa encontrada
+     */
     @GetMapping("/{id}")
     TaskResponse read(@PathVariable UUID id){
-        var output = getTaskByIdUseCase.execute(new TaskId());
+        var output = getTaskByIdUseCase.execute(new TaskId(id));
         return TaskResponse.from(output);
     }
 
+    /**
+     * Remove uma tarefa pelo seu identificador.
+     *
+     * @param id UUID da tarefa a ser removida
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable UUID id){
         deleteTaskUseCase.execute(new TaskId(id));
     }
 
+    /**
+     * Atualiza parcialmente os dados de uma tarefa existente.
+     *
+     * @param id UUID da tarefa
+     * @param request campos a serem atualizados
+     * @return tarefa atualizada
+     */
     @PatchMapping("/{id}")
     TaskResponse update(@PathVariable UUID id, @RequestBody UpdateTaskRequest request){
         var input = request.toInput();
